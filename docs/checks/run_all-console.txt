@@ -1,5 +1,5 @@
-pytest-sqlite: exit=0 last========================= 29 passed, 1 warning in 4.14s ========================
-pytest-pg16: exit=0 last=================== 29 passed, 1 warning in 64.42s (0:01:04) ===================
+pytest-sqlite: exit=0 last========================= 32 passed, 1 warning in 3.99s ========================
+pytest-pg16: exit=0 last=================== 32 passed, 1 warning in 66.70s (0:01:06) ===================
 alembic-downgrade: exit=0 last=INFO  [alembic.runtime.migration] Running downgrade 0001_init -> , Initial schema: sd_item, ai_extract, tag_li
 alembic-upgrade: exit=0 last=INFO  [alembic.runtime.migration] Running upgrade  -> 0001_init, Initial schema: sd_item, ai_extract, tag_link
 schema-probe: exit=0 last=RESULT: OK

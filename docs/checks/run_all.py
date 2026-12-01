@@ -16,6 +16,7 @@ REPO = Path(__file__).resolve().parents[2]
 CHECKS = REPO / "docs" / "checks"
 PY = sys.executable
 CHECKS.mkdir(parents=True, exist_ok=True)
+LOG_LINES: list[str] = []
 
 
 def record(name, args, cwd, env_extra, note):
@@ -23,8 +24,19 @@ def record(name, args, cwd, env_extra, note):
     env.pop("SD_TEST_DB_URL", None)
     env.pop("SD_DB_URL", None)
     env.update(env_extra)
-    proc = subprocess.run(args, cwd=str(cwd), env=env, capture_output=True, text=True, timeout=1800)
-    body = (proc.stdout + proc.stderr).rstrip()
+    # Decode child output as UTF-8 explicitly: the Windows console default (cp936)
+    # cannot decode Chinese payloads printed by the demo scripts.
+    proc = subprocess.run(
+        args,
+        cwd=str(cwd),
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=1800,
+    )
+    body = ((proc.stdout or "") + (proc.stderr or "")).rstrip()
     # Absolute local paths are machine-specific noise in a public repository and
     # reveal nothing useful about the delivery; replace them with markers.
     body = body.replace(str(REPO), "<repo root>")
@@ -46,7 +58,9 @@ def record(name, args, cwd, env_extra, note):
         "--- output ---",
     ]
     (CHECKS / f"{name}.log").write_text("\n".join(header) + "\n" + body + "\n", encoding="utf-8")
-    print(f"{name}: exit={proc.returncode} last={last[:110]}")
+    line = f"{name}: exit={proc.returncode} last={last[:110]}"
+    LOG_LINES.append(line)
+    print(line)
     return proc.returncode
 
 
@@ -109,6 +123,8 @@ def main():
         )),
     }
     (CHECKS / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    console_lines = [line for line in LOG_LINES] + [f"ALL EXIT CODES: {results}"]
+    (CHECKS / "run_all-console.txt").write_text("\n".join(console_lines) + "\n", encoding="utf-8")
     print("ALL EXIT CODES:", results)
     return 0 if all(code == 0 for code in results) else 1
 

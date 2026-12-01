@@ -32,7 +32,11 @@ CASES = [
         "old": "        if not is_grounded(evidence, source_text):",
         "new": "        if False:",
         "test": "tests/test_evidence_grounding.py::test_evidence_not_substring_clears_field",
-        "why": "evidence grounding removed: fabricated evidence would keep its value",
+        "why": (
+            "field-level evidence grounding removed (first occurrence, which is the "
+            "grounding-first branch): fabricated evidence would survive instead of "
+            "clearing the whole field"
+        ),
     },
     {
         "id": "M3", "ac": "AC3",
@@ -93,10 +97,14 @@ def run_case(case):
         env=env,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=300,
     )
-    lines = [ln for ln in proc.stdout.strip().splitlines() if ln.strip()]
-    err = [ln for ln in proc.stderr.strip().splitlines() if ln.strip()][-1:]
+    out = proc.stdout or ""
+    errtext = proc.stderr or ""
+    lines = [ln for ln in out.strip().splitlines() if ln.strip()]
+    err = [ln for ln in errtext.strip().splitlines() if ln.strip()][-1:]
     return {
         **case,
         "applied": True,

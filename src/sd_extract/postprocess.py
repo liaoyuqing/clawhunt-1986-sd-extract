@@ -1,24 +1,33 @@
 """Post-processing rules for raw model output (S3-MATCH-004).
 
-Four rules, applied in this order:
+Rules, applied per field in this order:
 
-1. Codes absent from the currently effective S2-TAX dictionary are removed and
-   recorded in ``ai_extract.dropped`` together with the raw value and a reason,
-   so the decision is auditable later.
-2. A field whose ``evidence`` is not a substring of the item's own text has its
-   value blanked; a code whose evidence is not grounded is dropped outright.
+1. Evidence grounding comes first: a field whose ``evidence`` is not a substring
+   of the item's own text is cleared **as a whole** -- both ``value`` and
+   ``evidence`` are blanked -- and the original evidence is copied into
+   ``needs_confirm`` so the audit trail survives outside the cleared field.
+   Grounding precedes the empty-value short-circuit on purpose: a field that
+   arrives with an empty value but fabricated evidence must still be cleared
+   instead of passing through. A code whose evidence is not grounded is dropped.
+2. Amounts are never computed by AI: any ``amount_fen`` the model returns is
+   blanked and marked as needing finance confirmation instead.
 3. A field whose confidence is below ``SD_MIN_CONF`` is blanked and marked
    pending confirmation; a code below the threshold is dropped and marked.
-4. Dictionary-external phrasings are pushed to the S2-TAX new-label suggestion
-   pool (stub). Rule 4 is a separate action from rule 1: a code can be dropped
-   *and* its phrasing still worth proposing as a new label.
+4. Codes absent from the currently effective S2-TAX dictionary are removed and
+   recorded in ``ai_extract.dropped`` together with the raw value and a reason,
+   so the decision is auditable later. Dictionary-external phrasings are pushed
+   to the S2-TAX new-label suggestion pool (stub). Rule 4 is a separate action
+   from the dictionary drop: a code can be dropped *and* its phrasing still worth
+   proposing as a new label.
 
-Amounts are never computed by AI: any ``amount_fen`` the model returns is
-blanked and marked as needing finance confirmation instead.
+Confidence values are parsed defensively: a non-numeric, boolean, NaN or infinite
+value is treated as ``0.0`` and recorded as ``confidence_not_numeric`` instead of
+raising, so a malformed model answer can never turn an extraction into a 500.
 """
 
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -60,6 +69,27 @@ def _blank(value: Any) -> Any:
     return "" if isinstance(value, str) else None
 
 
+def _coerce_confidence(raw: Any) -> tuple[float, bool]:
+    """Parse a model-supplied confidence without ever raising.
+
+    Returns ``(value, ok)``. Booleans, ``None``, non-numeric strings, NaN and
+    infinities all yield ``(0.0, False)`` so the caller can record
+    ``confidence_not_numeric`` instead of letting a ``TypeError``/``ValueError``
+    bubble up into a 500. A well-formed number in [0, 1] yields ``(v, True)``.
+    """
+    if isinstance(raw, bool) or raw is None:
+        return 0.0, False
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return 0.0, False
+    if not math.isfinite(value):
+        return 0.0, False
+    if value < 0.0 or value > 1.0:
+        return 0.0, False
+    return value, True
+
+
 @dataclass
 class PostprocessResult:
     """Cleaned payload plus every audit trail the caller must persist."""
@@ -91,8 +121,19 @@ def postprocess(
             continue
         value = node.get("value")
         evidence = node.get("evidence")
-        confidence = float(node.get("confidence", 0.0))
+        confidence, conf_ok = _coerce_confidence(node.get("confidence"))
         result.confidence[key] = confidence
+        if not conf_ok:
+            result.needs_confirm.append({"field": key, "reason": "confidence_not_numeric"})
+
+        # Grounding first: fabricated evidence clears the whole field (value and
+        # evidence alike) and the original evidence moves to the audit list.
+        if not is_grounded(evidence, source_text):
+            result.needs_confirm.append(
+                {"field": key, "reason": "evidence_not_substring", "evidence": evidence}
+            )
+            cleaned[key] = {**node, "value": _blank(value), "evidence": _blank(evidence)}
+            continue
 
         if key in MONEY_FIELDS and value not in (None, ""):
             result.needs_confirm.append({"field": key, "reason": "amount_requires_finance"})
@@ -101,11 +142,6 @@ def postprocess(
 
         if value in (None, ""):
             cleaned[key] = dict(node)
-            continue
-
-        if not is_grounded(evidence, source_text):
-            result.needs_confirm.append({"field": key, "reason": "evidence_not_substring"})
-            cleaned[key] = {**node, "value": _blank(value)}
             continue
 
         if confidence < min_conf:
@@ -118,7 +154,7 @@ def postprocess(
     for entry in payload.get("codes") or []:
         code = str(entry.get("code", ""))
         evidence = entry.get("evidence", "")
-        confidence = float(entry.get("confidence", 0.0))
+        confidence, conf_ok = _coerce_confidence(entry.get("confidence"))
         if not taxonomy.is_valid_code(code):
             result.dropped.append(
                 {
@@ -145,6 +181,19 @@ def postprocess(
                     "evidence": evidence,
                     "confidence": confidence,
                 }
+            )
+            continue
+        if not conf_ok:
+            result.dropped.append(
+                {
+                    "code": code,
+                    "reason": "confidence_not_numeric",
+                    "evidence": evidence,
+                    "confidence": confidence,
+                }
+            )
+            result.needs_confirm.append(
+                {"field": "codes", "code": code, "reason": "confidence_not_numeric"}
             )
             continue
         if confidence < min_conf:

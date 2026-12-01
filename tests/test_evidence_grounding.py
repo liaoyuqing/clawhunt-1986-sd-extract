@@ -9,7 +9,7 @@ from helpers import ITEM_TEXT, code, field, payload
 
 
 def test_evidence_not_substring_clears_field(make_ctx, make_item):
-    """AC2: fabricated evidence blanks the value and flags it for confirmation."""
+    """AC2: fabricated evidence clears the whole field (value *and* evidence)."""
     bogus = payload(
         title=field("跨国总部中心", "跨国总部中心"),
     )
@@ -18,9 +18,33 @@ def test_evidence_not_substring_clears_field(make_ctx, make_item):
     result = extract_item(ctx, item_id)
 
     assert result["payload"]["title"]["value"] == ""
-    assert result["payload"]["title"]["evidence"] == "跨国总部中心"
-    reasons = {(c["field"], c["reason"]) for c in result["needs_confirm"]}
-    assert ("title", "evidence_not_substring") in reasons
+    assert result["payload"]["title"]["evidence"] == ""
+    audit = [c for c in result["needs_confirm"] if c.get("field") == "title"]
+    assert audit == [
+        {"field": "title", "reason": "evidence_not_substring", "evidence": "跨国总部中心"}
+    ]
+
+
+def test_empty_value_with_fabricated_evidence_is_cleared(make_ctx, make_item):
+    """A field with an empty value but invented evidence is still cleared whole.
+
+    This pins the ordering fix: grounding must run before the empty-value
+    short-circuit, otherwise the fabricated evidence would ride through.
+    """
+    bogus = payload(
+        label_phrase=field("", "凭空捏造的说法"),
+    )
+    ctx = make_ctx([bogus])
+    item_id = make_item(ITEM_TEXT)
+    result = extract_item(ctx, item_id)
+
+    assert result["payload"]["label_phrase"]["value"] == ""
+    assert result["payload"]["label_phrase"]["evidence"] == ""
+    assert {
+        "field": "label_phrase",
+        "reason": "evidence_not_substring",
+        "evidence": "凭空捏造的说法",
+    } in result["needs_confirm"]
 
 
 def test_evidence_that_is_substring_is_kept(make_ctx, make_item):
@@ -67,6 +91,45 @@ def test_low_confidence_field_is_blanked(make_ctx, make_item):
 
     assert result["payload"]["summary"]["value"] == ""
     assert {"field": "summary", "reason": "low_confidence"} in result["needs_confirm"]
+
+
+def test_non_numeric_confidence_never_raises(make_ctx, make_item):
+    """A non-numeric confidence is coerced to 0.0 and audited, never a 500.
+
+    The JSON Schema already constrains confidence to a number, so this guard is
+    exercised by calling postprocess directly -- exactly the situation a future
+    caller or a schema relaxation would hit.
+    """
+    from sd_extract.postprocess import postprocess
+
+    tax = make_ctx([]).taxonomy
+    pool = make_ctx([]).suggestions
+    raw = payload(summary=field("需要一间独立办公室", "独立办公室", "high"))
+
+    result = postprocess(
+        raw, source_text=ITEM_TEXT, taxonomy=tax, suggestions=pool, min_conf=0.5
+    )
+
+    assert result.payload["summary"]["value"] == ""
+    assert {"field": "summary", "reason": "confidence_not_numeric"} in result.needs_confirm
+    assert result.confidence["summary"] == 0.0
+
+
+def test_non_numeric_code_confidence_is_dropped_not_crashed(make_ctx, make_item):
+    """A code with a non-numeric confidence is dropped and audited, no exception."""
+    from sd_extract.postprocess import postprocess
+
+    tax = make_ctx([]).taxonomy
+    pool = make_ctx([]).suggestions
+    raw = payload(codes=[code("SUP-MEETING-ROOM", "会议室", "not-a-number")])
+
+    result = postprocess(
+        raw, source_text=ITEM_TEXT, taxonomy=tax, suggestions=pool, min_conf=0.5
+    )
+
+    assert result.payload["codes"] == []
+    assert result.dropped[0]["reason"] == "confidence_not_numeric"
+    assert {"field": "codes", "code": "SUP-MEETING-ROOM", "reason": "confidence_not_numeric"} in result.needs_confirm
 
 
 def test_amount_is_never_ai_computed(make_ctx, make_item):

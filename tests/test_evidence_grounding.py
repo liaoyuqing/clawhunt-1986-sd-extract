@@ -143,3 +143,41 @@ def test_amount_is_never_ai_computed(make_ctx, make_item):
 
     assert result["payload"]["amount_fen"]["value"] is None
     assert {"field": "amount_fen", "reason": "amount_requires_finance"} in result["needs_confirm"]
+
+def test_ungrounded_field_zeroes_confidence_too(make_ctx, make_item):
+    """证据对不上时值与置信度一起清零：不留「空值 + 高置信度」的自相矛盾记录。"""
+    bogus = payload(title=field("跨国总部中心", "跨国总部中心", 0.95))
+    ctx = make_ctx([bogus])
+    result = extract_item(ctx, make_item(ITEM_TEXT))
+
+    assert result["payload"]["title"]["value"] == ""
+    assert result["payload"]["title"]["confidence"] == 0.0
+    assert result["confidence"]["title"] == 0.0
+    assert {
+        "field": "title",
+        "reason": "evidence_not_substring",
+        "evidence": "跨国总部中心",
+    } in result["needs_confirm"]
+
+
+def test_money_field_zeroes_confidence_too(make_ctx, make_item):
+    """金额待财务确认：值清空且置信度归零，原因仍留在 needs_confirm 里。"""
+    money = payload(amount_fen=field("6000", "约 60 平方米", 0.9))
+    ctx = make_ctx([money])
+    result = extract_item(ctx, make_item(ITEM_TEXT))
+
+    assert result["payload"]["amount_fen"]["value"] == ""
+    assert result["payload"]["amount_fen"]["confidence"] == 0.0
+    assert result["confidence"]["amount_fen"] == 0.0
+    assert {"field": "amount_fen", "reason": "amount_requires_finance"} in result["needs_confirm"]
+
+
+def test_low_confidence_zeroes_confidence_too(make_ctx, make_item):
+    """低置信度清空值的同时把置信度归零，供人工复核时一眼看出是待确认项。"""
+    unsure = payload(summary=field("需要一间独立办公室", "独立办公室", 0.31))
+    ctx = make_ctx([unsure], min_conf=0.5)
+    result = extract_item(ctx, make_item(ITEM_TEXT))
+
+    assert result["payload"]["summary"]["value"] == ""
+    assert result["payload"]["summary"]["confidence"] == 0.0
+    assert result["confidence"]["summary"] == 0.0

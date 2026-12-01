@@ -132,12 +132,20 @@ def postprocess(
             result.needs_confirm.append(
                 {"field": key, "reason": "evidence_not_substring", "evidence": evidence}
             )
-            cleaned[key] = {**node, "value": _blank(value), "evidence": _blank(evidence)}
+            result.confidence[key] = 0.0
+            cleaned[key] = {
+                **node,
+                "value": _blank(value),
+                "evidence": _blank(evidence),
+                "confidence": 0.0,
+            }
             continue
 
         if key in MONEY_FIELDS and value not in (None, ""):
             result.needs_confirm.append({"field": key, "reason": "amount_requires_finance"})
-            cleaned[key] = {**node, "value": _blank(value)}
+            # 金额必须财务确认：值清空的同时把置信度归零，避免「空值 + 高置信度」自相矛盾
+            result.confidence[key] = 0.0
+            cleaned[key] = {**node, "value": _blank(value), "confidence": 0.0}
             continue
 
         if value in (None, ""):
@@ -146,7 +154,8 @@ def postprocess(
 
         if confidence < min_conf:
             result.needs_confirm.append({"field": key, "reason": "low_confidence"})
-            cleaned[key] = {**node, "value": _blank(value)}
+            result.confidence[key] = 0.0
+            cleaned[key] = {**node, "value": _blank(value), "confidence": 0.0}
             continue
 
         cleaned[key] = dict(node)

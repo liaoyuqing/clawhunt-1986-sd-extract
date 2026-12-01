@@ -1,0 +1,11 @@
+command: python docs/checks/reverse_controls.py   (five mutation cases, SQLite)
+cwd: <repo root>
+exit_code: 0
+last_line: RESULT: OK
+--- output ---
+M1 AC1 RED_AS_EXPECTED exit=1 | FAILED tests/test_postprocess_dictionary.py::test_dropped_codes - AssertionEr...
+M2 AC2 RED_AS_EXPECTED exit=1 | FAILED tests/test_evidence_grounding.py::test_evidence_not_substring_clears_field
+M3 AC3 RED_AS_EXPECTED exit=1 | FAILED tests/test_schema_retry.py::test_schema_retry_then_failed - AssertionE...
+M4 AC4 RED_AS_EXPECTED exit=1 | FAILED tests/test_review_queue.py::test_l1_record_created - assert 2 == 1
+M5 AC5 RED_AS_EXPECTED exit=1 | FAILED tests/test_tag_link_gate.py::test_no_tag_link_before_review - Assertio...
+RESULT: OK

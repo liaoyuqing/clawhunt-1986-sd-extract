@@ -1,0 +1,14 @@
+command: python docs/checks/schema_probe.py   (information_schema + pgvector check)
+cwd: <repo root>
+exit_code: 0
+last_line: RESULT: OK
+--- output ---
+server: 16.16
+pgvector: vector 0.8.7
+sd_item.embedding: ('USER-DEFINED', 'vector')
+sd_item: 11 columns -> OK
+ai_extract: 18 columns -> OK
+tag_link: 11 columns -> OK
+review_l1: 12 columns -> OK
+tables: ['ai_extract', 'alembic_version', 'review_l1', 'sd_item', 'tag_link']
+RESULT: OK

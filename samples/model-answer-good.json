@@ -1,0 +1,40 @@
+{
+  "sd_type": {
+    "value": "供给",
+    "evidence": "入驻",
+    "confidence": 0.92
+  },
+  "title": {
+    "value": "独立办公室需求",
+    "evidence": "独立办公室",
+    "confidence": 0.88
+  },
+  "summary": {
+    "value": "需要一间独立办公室并每季度办活动",
+    "evidence": "每季度举办一次品牌活动",
+    "confidence": 0.81
+  },
+  "label_phrase": {
+    "value": "品牌活动",
+    "evidence": "品牌活动",
+    "confidence": 0.77
+  },
+  "amount_fen": null,
+  "codes": [
+    {
+      "code": "SUP-PRIVATE-OFFICE",
+      "evidence": "独立办公室",
+      "confidence": 0.9
+    },
+    {
+      "code": "SUP-ROOFTOP-TERRACE",
+      "evidence": "季度活动",
+      "confidence": 0.55
+    },
+    {
+      "code": "SUP-MEETING-ROOM",
+      "evidence": "会议室",
+      "confidence": 0.84
+    }
+  ]
+}

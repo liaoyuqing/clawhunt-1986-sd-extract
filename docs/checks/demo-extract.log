@@ -1,0 +1,104 @@
+command: python samples/demo_extract.py   (end-to-end demo on fictional data, SQLite)
+cwd: <repo root>
+exit_code: 0
+last_line: tag_link rows after approval: 2
+--- output ---
+== extract result ==
+{
+  "ok": true,
+  "preview": false,
+  "extract_id": "67d70513-a599-4849-8735-8c7692f3d7f8",
+  "status": "ready_for_review",
+  "attempts": 1,
+  "payload": {
+    "codes": [
+      {
+        "code": "SUP-PRIVATE-OFFICE",
+        "evidence": "独立办公室",
+        "confidence": 0.9
+      },
+      {
+        "code": "SUP-MEETING-ROOM",
+        "evidence": "会议室",
+        "confidence": 0.84
+      }
+    ],
+    "sd_type": {
+      "value": "供给",
+      "evidence": "入驻",
+      "confidence": 0.92
+    },
+    "title": {
+      "value": "独立办公室需求",
+      "evidence": "独立办公室",
+      "confidence": 0.88
+    },
+    "summary": {
+      "value": "需要一间独立办公室并每季度办活动",
+      "evidence": "每季度举办一次品牌活动",
+      "confidence": 0.81
+    },
+    "label_phrase": {
+      "value": "品牌活动",
+      "evidence": "品牌活动",
+      "confidence": 0.77
+    },
+    "amount_fen": null
+  },
+  "dropped": [
+    {
+      "code": "SUP-ROOFTOP-TERRACE",
+      "reason": "code_not_in_dictionary",
+      "evidence": "季度活动",
+      "confidence": 0.55
+    }
+  ],
+  "needs_confirm": [],
+  "confidence": {
+    "sd_type": 0.92,
+    "title": 0.88,
+    "summary": 0.81,
+    "label_phrase": 0.77
+  },
+  "model_name": "s5gw-stub-model",
+  "prompt_version": "sd-extract-prompt-v3",
+  "review_record_id": "8fa378c2-531e-4db7-8155-80fbe7af576b",
+  "error": null
+}
+== suggestion pool ==
+[
+  {
+    "phrase": "季度活动",
+    "raw_code": "SUP-ROOFTOP-TERRACE",
+    "item_id": "a370fef9-6221-4f96-b517-06593277fa34",
+    "source": "ai_extract",
+    "reason": "code_not_in_dictionary"
+  },
+  {
+    "phrase": "品牌活动",
+    "raw_code": null,
+    "item_id": "a370fef9-6221-4f96-b517-06593277fa34",
+    "source": "ai_extract",
+    "reason": "phrase_not_in_dictionary"
+  }
+]
+== L1 queue ==
+[
+  {
+    "id": "8fa378c2-531e-4db7-8155-80fbe7af576b",
+    "level": "L1",
+    "status": "pending",
+    "source": "ai_extract",
+    "extract_id": "67d70513-a599-4849-8735-8c7692f3d7f8",
+    "item_id": "a370fef9-6221-4f96-b517-06593277fa34",
+    "model_name": "s5gw-stub-model",
+    "prompt_version": "sd-extract-prompt-v3",
+    "needs_manual_fill": false
+  }
+]
+== grounding check ==
+normalize: 需要一间独立办公室
+grounded: True
+== approval ==
+{"extract_id": "67d70513-a599-4849-8735-8c7692f3d7f8", "tag_links_created": 2, "note": null}
+tag_link rows after approval: 2

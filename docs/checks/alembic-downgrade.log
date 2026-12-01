@@ -1,0 +1,8 @@
+command: python -m alembic downgrade base   (PostgreSQL 16)
+cwd: <repo root>
+exit_code: 0
+last_line: INFO  [alembic.runtime.migration] Running downgrade 0001_init -> , Initial schema: sd_item, ai_extract, tag_link, review_l1.
+--- output ---
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0001_init -> , Initial schema: sd_item, ai_extract, tag_link, review_l1.

@@ -1,0 +1,12 @@
+{
+  "generated_by": "docs/checks/run_all.py",
+  "entries": {
+    "pytest-sqlite": 0,
+    "pytest-pg16": 0,
+    "alembic-downgrade": 0,
+    "alembic-upgrade": 0,
+    "schema-probe": 0,
+    "demo-extract": 0,
+    "reverse-controls": 0
+  }
+}

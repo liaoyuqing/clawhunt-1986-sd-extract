@@ -1,0 +1,8 @@
+pytest-sqlite: exit=0 last========================= 29 passed, 1 warning in 4.17s ========================
+pytest-pg16: exit=0 last=================== 29 passed, 1 warning in 138.87s (0:02:18) ==================
+alembic-downgrade: exit=0 last=INFO  [alembic.runtime.migration] Running downgrade 0001_init -> , Initial schema: sd_item, ai_extract, tag_li
+alembic-upgrade: exit=0 last=INFO  [alembic.runtime.migration] Running upgrade  -> 0001_init, Initial schema: sd_item, ai_extract, tag_link
+schema-probe: exit=0 last=RESULT: OK
+demo-extract: exit=0 last=tag_link rows after approval: 2
+reverse-controls: exit=0 last=RESULT: OK
+ALL EXIT CODES: [0, 0, 0, 0, 0, 0, 0]

@@ -7,7 +7,7 @@ last_line: tag_link rows after approval: 2
 {
   "ok": true,
   "preview": false,
-  "extract_id": "67d70513-a599-4849-8735-8c7692f3d7f8",
+  "extract_id": "ea342a61-949d-4b7b-95e9-049da55d3d47",
   "status": "ready_for_review",
   "attempts": 1,
   "payload": {
@@ -62,7 +62,7 @@ last_line: tag_link rows after approval: 2
   },
   "model_name": "s5gw-stub-model",
   "prompt_version": "sd-extract-prompt-v3",
-  "review_record_id": "8fa378c2-531e-4db7-8155-80fbe7af576b",
+  "review_record_id": "4f048439-6d20-4c70-a0d8-a9933aaf72e0",
   "error": null
 }
 == suggestion pool ==
@@ -70,14 +70,14 @@ last_line: tag_link rows after approval: 2
   {
     "phrase": "季度活动",
     "raw_code": "SUP-ROOFTOP-TERRACE",
-    "item_id": "a370fef9-6221-4f96-b517-06593277fa34",
+    "item_id": "1a65e0bf-c965-4029-8927-930e0fb722da",
     "source": "ai_extract",
     "reason": "code_not_in_dictionary"
   },
   {
     "phrase": "品牌活动",
     "raw_code": null,
-    "item_id": "a370fef9-6221-4f96-b517-06593277fa34",
+    "item_id": "1a65e0bf-c965-4029-8927-930e0fb722da",
     "source": "ai_extract",
     "reason": "phrase_not_in_dictionary"
   }
@@ -85,12 +85,12 @@ last_line: tag_link rows after approval: 2
 == L1 queue ==
 [
   {
-    "id": "8fa378c2-531e-4db7-8155-80fbe7af576b",
+    "id": "4f048439-6d20-4c70-a0d8-a9933aaf72e0",
     "level": "L1",
     "status": "pending",
     "source": "ai_extract",
-    "extract_id": "67d70513-a599-4849-8735-8c7692f3d7f8",
-    "item_id": "a370fef9-6221-4f96-b517-06593277fa34",
+    "extract_id": "ea342a61-949d-4b7b-95e9-049da55d3d47",
+    "item_id": "1a65e0bf-c965-4029-8927-930e0fb722da",
     "model_name": "s5gw-stub-model",
     "prompt_version": "sd-extract-prompt-v3",
     "needs_manual_fill": false
@@ -100,5 +100,5 @@ last_line: tag_link rows after approval: 2
 normalize: 需要一间独立办公室
 grounded: True
 == approval ==
-{"extract_id": "67d70513-a599-4849-8735-8c7692f3d7f8", "tag_links_created": 2, "note": null}
+{"extract_id": "ea342a61-949d-4b7b-95e9-049da55d3d47", "tag_links_created": 2, "note": null}
 tag_link rows after approval: 2

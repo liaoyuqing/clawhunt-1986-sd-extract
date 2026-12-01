@@ -1,7 +1,7 @@
 command: python -m pytest -p no:cacheprovider -v   (PostgreSQL 16 backend via SD_TEST_DB_URL)
 cwd: <repo root>
 exit_code: 0
-last_line: ================== 29 passed, 1 warning in 138.87s (0:02:18) ==================
+last_line: ================== 29 passed, 1 warning in 64.42s (0:01:04) ===================
 --- output ---
 ============================= test session starts =============================
 platform win32 -- Python 3.11.9, pytest-8.3.4, pluggy-1.7.0
@@ -26,4 +26,4 @@ tests\test_tag_link_gate.py .....                                        [100%]
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================== 29 passed, 1 warning in 138.87s (0:02:18) ==================
+================== 29 passed, 1 warning in 64.42s (0:01:04) ===================

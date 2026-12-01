@@ -29,9 +29,11 @@ def record(name, args, cwd, env_extra, note):
     # reveal nothing useful about the delivery; replace them with markers.
     body = body.replace(str(REPO), "<repo root>")
     body = body.replace(str(Path(PY).resolve().parent.parent), "<python env>")
+    # Any absolute or relative path that still names the interpreter environment
+    # (drive letter optional, ".." segments allowed) is machine-specific.
     body = re.sub(
-        r"[A-Za-z]:\\[^\s\"']*?site-packages",
-        lambda m: "<python env>" + "\\site-packages",
+        r"(?:[A-Za-z]:)?(?:[.\\/]|\\\\)*Users[\\/][^\\/\s\"']+[\\/][.]venvs[\\/][^\\/\s\"']+",
+        lambda m: "<python env>",
         body,
     )
     lines = [ln for ln in body.splitlines() if ln.strip()]
